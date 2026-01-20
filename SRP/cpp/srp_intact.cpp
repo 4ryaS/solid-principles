@@ -86,10 +86,10 @@ int main() {
     sc->add_product(product1);
     sc->add_product(product2);
 
-    ShoppingCartPrinter* printer = new ShoppingCartPrinter(sc);
+    ShoppingCartPrinter *printer = new ShoppingCartPrinter(sc);
     printer->print_invoice();
 
-    ShoppingCartStorage* db_operator = new ShoppingCartStorage(sc);
+    ShoppingCartStorage *db_operator = new ShoppingCartStorage(sc);
     db_operator->save_to_db();
 
     delete product1;

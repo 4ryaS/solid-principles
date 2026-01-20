@@ -1,13 +1,19 @@
 #include <iostream>
+#include <vector>
+
 using namespace std;
 
-class Account {
+class NonWithdrawableAccount {
 public:
-    virtual void deposit(int amount) = 0;
+    virtual void deposit(int amount) = 0;    
+};
+
+class WithdrawableAccount : public NonWithdrawableAccount {
+public:
     virtual void withdraw(int amount) = 0;
 };
 
-class SavingsAccount : public Account {
+class SavingsAccount : public WithdrawableAccount {
 private:
     int balance;
 
@@ -31,7 +37,7 @@ public:
     }
 };
 
-class CurrentAccount : public Account {
+class CurrentAccount : public WithdrawableAccount {
 private:
     int balance;
 
@@ -55,7 +61,7 @@ public:
     }
 };
 
-class FixedDepositAccount : public Account {
+class FixedDepositAccount : public NonWithdrawableAccount {
 private:
     int balance;
 
@@ -68,51 +74,51 @@ public:
         balance = balance + amount;
         cout << "Deposited: " << amount << " in Fixed Deposit Account. New Balance: " << balance << endl;
     }
-
-    void withdraw(int amount) {
-        throw logic_error("Withdrawal not allowed in Fixed Deposit Account!");
-    }
 };
 
 class BankClient {
 private:
-    vector<Account*> accounts;
+    vector<NonWithdrawableAccount*> non_withrawable_accounts;
+    vector<WithdrawableAccount*> withrawable_accounts;
     
 public:
-    BankClient(vector<Account*> accounts) {
-        this->accounts = accounts;
+    BankClient(vector<NonWithdrawableAccount*> non_withrawable_accounts, vector<WithdrawableAccount*> withrawable_accounts) {
+        this->non_withrawable_accounts = non_withrawable_accounts;
+        this->withrawable_accounts = withrawable_accounts;
     }
 
     void process_transactions() {
-        for (Account* account: accounts) {
-            // all accounts allow deposit functionality
-            account->deposit(20000);
-
-            // BankClient assumes all accounts support withdrawal (LSP Violation)
-            try {
-                account->withdraw(100);
-            }
-            catch (const logic_error &e) {
-                cout << "Exception: " << e.what() << endl;
-            }
+        for (WithdrawableAccount* withrawable_account: withrawable_accounts) {
+            // all accounts allow deposit and withdraw functionality
+            withrawable_account->deposit(20000);
+            withrawable_account->withdraw(100);
+        }
+        for (NonWithdrawableAccount* non_withrawable_account: non_withrawable_accounts) {
+            // only deposit functionality is present here
+            non_withrawable_account->deposit(90000);
         }
     }
 };
 
 int main() {
-    vector<Account*> accounts;
+    vector<NonWithdrawableAccount*> non_withrawable_accounts;
+    vector<WithdrawableAccount*> withrawable_accounts;
     SavingsAccount* sa = new SavingsAccount();
     CurrentAccount* ca = new CurrentAccount();
     FixedDepositAccount* fa = new FixedDepositAccount();
 
-    accounts.push_back(sa);
-    accounts.push_back(ca);
-    accounts.push_back(fa);
+    non_withrawable_accounts.push_back(fa);
+    withrawable_accounts.push_back(sa);
+    withrawable_accounts.push_back(ca);
 
-    BankClient* bank_client = new BankClient(accounts);
+    BankClient* bank_client = new BankClient(non_withrawable_accounts, withrawable_accounts);
     // throws exceptions for FixedDepositAccout withdrawal
     bank_client->process_transactions();
 
+    delete sa;
+    delete ca;
+    delete fa;
+    delete bank_client;
 
     return 0;
 };
